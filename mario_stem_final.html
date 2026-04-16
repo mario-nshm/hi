@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Super Mario STEM - Hộ chiếu Xanh</title>
+    <script src="https://unpkg.com/kaboom@3000.1.17/dist/kaboom.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Press Start 2P', cursive;
+            background: #000;
+        }
+
+        #ui-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+        }
+
+        .card {
+            background: #fff;
+            color: #333;
+            padding: 25px;
+            border-radius: 15px;
+            border: 6px solid #e12d2d;
+            width: 85%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 0 0 8px #000;
+        }
+
+        input {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 4px solid #333;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .btn {
+            background: #e12d2d;
+            color: white;
+            border: 4px solid #333;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #ff4d4d;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Mission UI styling */
+        .mission-title {
+            font-size: 18px;
+            color: #e12d2d;
+            margin-bottom: 20px;
+        }
+
+        .waste-item {
+            display: inline-block;
+            padding: 10px;
+            background: #eee;
+            margin: 5px;
+            border: 2px solid #333;
+            cursor: grab;
+            font-size: 24px;
+        }
+
+        .bin {
+            display: inline-block;
+            width: 80px;
+            height: 100px;
+            background: #dff6e5;
+            border: 3px solid #1f6f48;
+            margin: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bin img {
+            width: 40px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="ui-layer">
+        <!-- Intro Screen -->
+        <div id="intro-screen" class="card">
+            <h1 style="font-size: 20px;">SUPER MARIO<br>STEM WORLD</h1>
+            <p style="font-size: 10px; color: #666; margin: 15px 0;">Vượt chướng ngại vật để nhận nhiệm vụ khôi phục
+                Thành phố Xanh</p>
+            <input id="userName" type="text" placeholder="HỌ VÀ TÊN">
+            <input id="userClass" type="text" placeholder="LỚP">
+            <button class="btn" onclick="startSession()">VÀO GAME</button>
+        </div>
+
+        <!-- Mission 1: Sorting -->
+        <div id="mission-sort" class="card hidden">
+            <div class="mission-title">NHIỆM VỤ 1:<br>PHÂN LOẠI RÁC</div>
+            <div id="waste-list" style="margin-bottom: 20px;">
+                <!-- Dữ liệu từ file của bạn -->
+                <div class="waste-item" draggable="true" ondragstart="drag(event)" id="w1" data-type="recycle">📄</div>
+                <div class="waste-item" draggable="true" ondragstart="drag(event)" id="w2" data-type="organic">🍌</div>
+                <div class="waste-item" draggable="true" ondragstart="drag(event)" id="w3" data-type="hazard">🔋</div>
+                <div class="waste-item" draggable="true" ondragstart="drag(event)" id="w4" data-type="recycle">🥫</div>
+            </div>
+            <div style="display: flex; justify-content: space-around;">
+                <div class="bin" ondrop="drop(event, 'recycle')" ondragover="allowDrop(event)">
+                    <img src="https://cdn.jsdelivr.net/npm/openmoji@16.0.0/color/svg/267B.svg">TÁI CHẾ
+                </div>
+                <div class="bin" ondrop="drop(event, 'organic')" ondragover="allowDrop(event)">
+                    <img src="https://cdn.jsdelivr.net/npm/openmoji@16.0.0/color/svg/1F331.svg">HỮU CƠ
+                </div>
+                <div class="bin" ondrop="drop(event, 'hazard')" ondragover="allowDrop(event)">
+                    <img src="https://cdn.jsdelivr.net/npm/openmoji@16.0.0/color/svg/2623.svg">NGUY HẠI
+                </div>
+            </div>
+            <p id="msg" style="font-size: 10px; margin-top: 15px;"></p>
+            <button id="nextBtn" class="btn hidden" onclick="startLevel2()">HÀNH TRÌNH TIẾP THEO</button>
+        </div>
+
+        <!-- Final Passport -->
+        <div id="final-screen" class="card hidden">
+            <h2 style="color: #1f6f48;">HỘ CHIẾU XANH</h2>
+            <div style="background: #f0f0f0; padding: 15px; margin: 15px 0; border: 2px dashed #333;">
+                <p id="resName" style="font-size: 12px;"></p>
+                <div style="font-size: 16px; color: #e12d2d; margin-top: 10px;">ĐIỂM: <span id="resScore">0</span></div>
+            </div>
+            <p style="font-size: 10px;">MÃ XANH CỦA BẠN: <br><strong id="resCode"
+                    style="font-size: 18px;">GX-9999</strong></p>
+            <button class="btn" onclick="location.reload()">CHƠI LẠI</button>
+        </div>
+    </div>
+
+    <script>
+        // KABOOM GAME ENGINE SETUP
+        const k = kaboom({
+            background: [107, 140, 255],
+            width: 800,
+            height: 480,
+            scale: 1,
+            global: false,
+        });
+
+        // Load Sprites
+        k.loadSprite("mario", "https://i.imgur.com/Wb1qOnD.png");
+        k.loadSprite("ground", "https://i.imgur.com/86Aeyqz.png");
+        k.loadSprite("box", "https://i.imgur.com/pogC9S5.png");
+        k.loadSprite("cloud", "https://i.imgur.com/6S79997.png");
+        k.loadSprite("castle", "https://i.imgur.com/VOfVpPr.png");
+        k.loadSprite("goomba", "https://i.imgur.com/8A2RUn8.png");
+        k.loadSprite("item-tree", "https://cdn.jsdelivr.net/npm/openmoji@16.0.0/color/svg/1F333.svg");
+        k.loadSprite("item-recycle", "https://cdn.jsdelivr.net/npm/openmoji@16.0.0/color/svg/267B.svg");
+
+        let playerName = "";
+        let playerClass = "";
+        let score = 0;
+
+        function startSession() {
+            playerName = document.getElementById('userName').value;
+            playerClass = document.getElementById('userClass').value;
+            if (!playerName || !playerClass) return alert("Học sinh ơi, nhập đủ Tên và Lớp nhé!");
+            document.getElementById('ui-layer').classList.add('hidden');
+            playMario(1);
+        }
+
+        // Mario Gameplay Logic
+        function playMario(levelNum) {
+            const SPEED = 240;
+            const JUMP_FORCE = 700;
+            const FALL_DEATH = 600;
+
+            k.scene("game", (levelIdx) => {
+                k.setGravity(2100);
+
+                // Blue sky & Clouds
+                k.add([k.sprite("cloud", { width: k.width(), height: k.height() }), k.fixed()]);
+
+                // Interface HUD
+                k.add([
+                    k.text(`PLAYER: ${playerName} | SCORE: ${score}`, { size: 14, font: "monospace" }),
+                    k.pos(20, 20),
+                    k.fixed(),
+                ]);
+
+                // Level Maps
+                const levels = [
+                    [
+                        "                           ",
+                        "      $                    ",
+                        "             ?             ",
+                        "     $    $       $        ",
+                        "======================    =",
+                        "                      =====",
+                    ],
+                    [
+                        "                           ",
+                        "   $  $  $     $           ",
+                        "             ?             ",
+                        "  ====    =====    ====    ",
+                        "                           ",
+                        "===========================",
+                    ]
+                ];
+
+                const levelConf = {
+                    tileWidth: 40,
+                    tileHeight: 40,
+                    tiles: {
+                        "=": () => [k.sprite("ground"), k.area(), k.body({ isStatic: true }), "ground"],
+                        "?": () => [k.sprite("box"), k.area(), k.body({ isStatic: true }), "box"],
+                        "$": () => [k.sprite("item-recycle"), k.scale(0.12), k.area(), "token"],
+                    }
+                };
+
+                const gameLevel = k.addLevel(levels[levelIdx - 1], levelConf);
+
+                // Mario Player
+                const player = k.add([
+                    k.sprite("mario"),
+                    k.pos(80, 80),
+                    k.area(),
+                    k.body(),
+                    k.anchor("center"),
+                ]);
+
+                // Mario Controls
+                k.onKeyDown("left", () => player.move(-SPEED, 0));
+                k.onKeyDown("right", () => player.move(SPEED, 0));
+                k.onKeyPress("space", () => {
+                    if (player.isGrounded()) player.jump(JUMP_FORCE);
+                });
+                k.onKeyPress("up", () => {
+                    if (player.isGrounded()) player.jump(JUMP_FORCE);
+                });
+
+                // Interactions
+                player.onCollide("token", (token) => {
+                    k.destroy(token);
+                    score += 10;
+                    k.burp(); // Fun sound effect
+                });
+
+                player.onUpdate(() => {
+                    if (player.pos.y > FALL_DEATH) {
+                        player.pos = k.vec2(80, 80); // Reset position
+                    }
+                    if (player.pos.x > 800) {
+                        k.go("win", levelIdx);
+                    }
+                });
+            });
+
+            k.scene("win", (idx) => {
+                k.add([
+                    k.text("TIẾP CẬN TRẠM STEM...", { size: 30 }),
+                    k.pos(k.center()),
+                    k.anchor("center"),
+                ]);
+                setTimeout(() => {
+                    document.getElementById('ui-layer').classList.remove('hidden');
+                    if (idx === 1) {
+                        document.getElementById('intro-screen').classList.add('hidden');
+                        document.getElementById('mission-sort').classList.remove('hidden');
+                    } else {
+                        showFinal();
+                    }
+                }, 1500);
+            });
+
+            k.go("game", levelNum);
+        }
+
+        function startLevel2() {
+            document.getElementById('ui-layer').classList.add('hidden');
+            playMario(2);
+        }
+
+        // MISSION: SORTING (DATA FROM YOUR index.html)
+        let sorted = 0;
+        function allowDrop(e) { e.preventDefault(); }
+        function drag(e) { e.dataTransfer.setData("text", e.target.id); }
+        function drop(e, type) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData("text");
+            const item = document.getElementById(id);
+            if (item.dataset.type === type) {
+                item.style.display = 'none';
+                sorted++;
+                score += 50;
+                document.getElementById('msg').innerText = "ĐÚNG RỒI! (" + sorted + "/4)";
+                if (sorted === 4) {
+                    document.getElementById('nextBtn').classList.remove('hidden');
+                }
+            } else {
+                alert("Chọn sai thùng rồi!");
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('mission-sort').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+            document.getElementById('resName').innerText = playerName + " - " + playerClass;
+            document.getElementById('resScore').innerText = score;
+            document.getElementById('resCode').innerText = "GX-" + Math.floor(1000 + Math.random() * 9000);
+        }
+    </script>
+</body>
+
+</html>
